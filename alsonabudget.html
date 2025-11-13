@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="af">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alsona se Blad</title>
+    <!-- Laai Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Laai 'Inter' lettertipe -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        // Stel die nuwe 'Funky Pastel' kleurpalet op
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'pastel-bg': '#fef8f0', // Baie ligte perske/room
+                        'pastel-card': '#ffffff', // Wit
+                        'pastel-primary': '#a7f3d0', // Ligte ment (groen)
+                        'pastel-primary-text': '#065f46', // Donkergroen vir teks op ment
+                        'pastel-secondary': '#ddd6fe', // Ligte laventel (pers)
+                        'pastel-secondary-text': '#5b21b6', // Donkerpers vir teks op laventel
+                        'pastel-accent': '#f9a8d4', // Funky pienk/perske
+                        'pastel-accent-text': '#831843', // Donkerpienk vir teks
+                        'pastel-text-dark': '#374151', // Donkergrys
+                        'pastel-success': '#16a34a', // Groen
+                        'pastel-danger': '#dc2626'  // Rooi
+                    }
+                },
+                fontFamily: {
+                    sans: ['Inter', 'sans-serif'] // Stel Inter as die verstek lettertipe
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Klein style-aanpassings */
+        body {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        /* Aangepaste 'switch' vir betaal/ontvang knoppies */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #f9a8d4; /* pastel-accent */
+        }
+        input:focus + .slider {
+            box-shadow: 0 0 1px #f9a8d4;
+        }
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+    </style>
+</head>
+<body class="bg-pastel-bg font-sans text-pastel-text-dark">
+
+    <!-- =========== AANTEKEN SKERM (LOGIN) =========== -->
+    <div id="login-screen" class="flex items-center justify-center min-h-screen">
+        <div class="w-full max-w-md p-8 bg-pastel-card shadow-xl rounded-lg border border-gray-200">
+            <h1 class="text-3xl font-bold text-center text-pastel-secondary-text mb-6">Welkom, Alsona</h1>
+            <p class="text-center text-gray-600 mb-6">Voer asseblief jou besonderhede in.</p>
+            <div class="space-y-4">
+                <div>
+                    <label for="username" class="block text-sm font-medium text-gray-700">Gebruikersnaam</label>
+                    <input type="text" id="username" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-pastel-accent focus:border-pastel-accent" value="aelstadt">
+                </div>
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700">Wagwoord</label>
+                    <input type="password" id="password" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-pastel-accent focus:border-pastel-accent">
+                </div>
+                <p id="login-error" class="text-pastel-danger text-sm hidden">Verkeerde gebruikersnaam of wagwoord.</p>
+                <button id="login-button" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-lg font-medium text-white bg-pastel-accent hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-pastel-accent transition duration-150">
+                    Teken In
+                </button>
+            </div>
+            <!-- SEKURITEITS NOTA ... -->
+        </div>
+    </div>
+
+    <!-- =========== HOOF TOEPASSING SKERM (APP) =========== -->
+    <div id="app-screen" class="hidden min-h-screen">
+        <!-- Boonste Navigasie Balk -->
+        <nav class="bg-pastel-card shadow-md border-b border-pastel-secondary">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16">
+                    <div class="flex items-center">
+                        <span class="text-2xl font-bold text-pastel-accent">Alsona se Blad</span>
+                    </div>
+                    <div class="flex items-center">
+                        <button id="logout-button" class="px-3 py-2 rounded-md text-sm font-medium text-pastel-accent-text bg-pastel-accent hover:opacity-80 transition duration-150">
+                            Teken Uit
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Tab Skakels -->
+        <div class="bg-white shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex border-b border-gray-200">
+                    <button data-tab="home" class="tab-link active-tab py-4 px-6 text-pastel-accent font-medium border-b-2 border-pastel-accent">Tuisblad</button>
+                    <button data-tab="income" class="tab-link py-4 px-6 text-gray-600 hover:text-pastel-accent font-medium">Inkomste</button>
+                    <button data-tab="expenses" class="tab-link py-4 px-6 text-gray-600 hover:text-pastel-accent font-medium">Uitgawes</button>
+                    <button data-tab="budget" class="tab-link py-4 px-6 text-gray-600 hover:text-pastel-accent font-medium">Begroting</button>
+                    <button data-tab="todo" class="tab-link py-4 px-6 text-gray-600 hover:text-pastel-accent font-medium">Doen-lysie</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inhoud Area -->
+        <main class="max-w-7xl mx-auto p-6 sm:px-6 lg:px-8">
+            
+            <!-- --- Tuisblad Inhoud --- -->
+            <div id="home-tab" class="tab-content">
+                <div class="bg-pastel-card p-8 rounded-lg shadow-lg border border-gray-200">
+                    <h2 class="text-3xl font-bold text-pastel-secondary-text mb-4">Goeiedag, Alsona!</h2>
+                    <p id="today-date" class="text-xl text-gray-700 mb-8"></p>
+                    
+                    <div class="bg-pastel-bg p-6 rounded-lg border border-pastel-secondary">
+                        <p class="text-lg italic text-center text-pastel-text-dark">
+                            "<span id="quote-display">...</span>"
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- --- Inkomste Inhoud --- -->
+            <div id="income-tab" class="tab-content hidden">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Linker kolom: Voeg inkomste by -->
+                    <div class="md:col-span-1">
+                        <div class="bg-pastel-card p-6 rounded-lg shadow-lg border border-gray-200">
+                            <h3 class="text-xl font-semibold text-pastel-primary-text mb-4">Nuwe Inkomste Bron</h3>
+                            <p class="text-sm text-gray-600 mb-4">Voeg jou verwagte maandelikse inkomste hier by (bv. Salaris).</p>
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="income-desc" class="block text-sm font-medium text-gray-700">Beskrywing</label>
+                                    <input type="text" id="income-desc" placeholder="bv. Salaris" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-pastel-accent focus:border-pastel-accent">
+                                </div>
+                                <div>
+                                    <label for="income-amount" class="block text-sm font-medium text-gray-700">Bedrag (R)</label>
+                                    <input type="number" id="income-amount" placeholder="bv. 20000" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-pastel-accent focus:border-pastel-accent">
+                                </div>
+                                <button id="add-income-btn" class="w-full bg-pastel-primary text-pastel-primary-text py-2 px-4 rounded-md font-medium hover:opacity-90 transition duration-150">
+                                    Voeg Inkomste By
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Regter kolom: Inkomste lys -->
+                    <div class="md:col-span-2">
+                        <div class="bg-pastel-card p-6 rounded-lg shadow-lg border border-gray-200">
+                            <h3 class="text-xl font-semibold text-pastel-primary-text mb-4">Maandelikse Inkomste Plan</h3>
+                            <ul id="income-list" class="space-y-3">
+                                <!-- Inkomste-items word hier deur JS ingevoeg -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- --- Uitgawes Inhoud --- -->
+            <div id="expenses-tab" class="tab-content hidden">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Linker kolom: Voeg uitgawe by -->
+                    <div class="md:col-span-1">
+                        <div class="bg-pastel-card p-6 rounded-lg shadow-lg border border-gray-200">
+                            <h3 class="text-xl font-semibold text-pastel-secondary-text mb-4">Nuwe Uitgawe Kategorie</h3>
+                            <p class="text-sm text-gray-600 mb-4">Voeg 'n beplande maandelikse uitgawe hier by (bv. Huur, Kos).</p>
+                            <div class="space-y-4">
+                                <div>
+                                    <label for="expense-desc" class="block text-sm font-medium text-gray-700">Beskrywing</label>
+                                    <input type="text" id="expense-desc" placeholder="bv. Huur, Kruideniersware" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-pastel-accent focus:border-pastel-accent">
+                                </div>
+                                <div>
+                                    <label for="expense-amount" class="block text-sm font-medium text-gray-700">Begrote Bedrag (R)</label>
+                                    <input type="number" id="expense-amount" placeholder="bv. 5000" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-pastel-accent focus:border-pastel-accent">
+                                </div>
+                                <button id="add-expense-btn" class="w-full bg-pastel-secondary text-pastel-secondary-text py-2 px-4 rounded-md font-medium hover:opacity-90 transition duration-150">
+                                    Voeg Uitgawe By
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Regter kolom: Uitgawe lys -->
+                    <div class="md:col-span-2">
+                        <div class="bg-pastel-card p-6 rounded-lg shadow-lg border border-gray-200">
+                            <h3 class="text-xl font-semibold text-pastel-secondary-text mb-4">Maandelikse Uitgawe Plan</h3>
+                            <ul id="expense-list" class="space-y-3">
+                                <!-- Uitgawe-items word hier deur JS ingevoeg -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- --- Begroting Inhoud --- -->
+            <div id="budget-tab" class="tab-content hidden">
+                <div class="bg-pastel-card p-8 rounded-lg shadow-lg border border-gray-200">
+                    <h2 class="text-3xl font-bold text-pastel-accent-text mb-6">Maandelikse Begroting Opsomming</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Balans Blok -->
+                        <div class="bg-pastel-secondary p-6 rounded-lg">
+                            <h3 class="text-lg font-semibold text-pastel-secondary-text mb-2">Huidige Balans</h3>
+                            <p class="text-4xl font-bold text-pastel-secondary-text" id="budget-current-balance">R0.00</p>
+                            <p class="text-sm text-gray-700 mt-2">(Totaal Ontvang - Totaal Betaal)</p>
+                        </div>
+                        <!-- Oorblyfsel Blok -->
+                        <div class="bg-pastel-primary p-6 rounded-lg">
+                            <h3 class="text-lg font-semibold text-pastel-primary-text mb-2">Verwagte Oorblyfsel</h3>
+                            <p class="text-4xl font-bold text-pastel-primary-text" id="budget-expected-surplus">R0.00</p>
+                            <p class="text-sm text-gray-700 mt-2">(Totaal Begroot Inkomste - Totaal Begroot Uitgawes)</p>
+                        </div>
+                    </div>
+                    
+                    <hr class="my-8 border-pastel-secondary">
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Inkomste Opsomming -->
+                        <div>
+                            <h3 class="text-xl font-semibold text-pastel-primary-text mb-4">Inkomste</h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between p-4 bg-pastel-bg rounded-lg">
+                                    <span class="font-medium text-gray-700">Totaal Begroot:</span>
+                                    <span class="font-bold text-lg text-pastel-primary-text" id="budget-total-income-budgeted">R0.00</span>
+                                </div>
+                                <div class="flex justify-between p-4 bg-pastel-primary rounded-lg">
+                                    <span class="font-medium text-pastel-primary-text">Reeds Ontvang:</span>
+                                    <span class="font-bold text-lg text-pastel-primary-text" id="budget-total-income-received">R0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Uitgawe Opsomming -->
+                        <div>
+                            <h3 class="text-xl font-semibold text-pastel-secondary-text mb-4">Uitgawes</h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between p-4 bg-pastel-bg rounded-lg">
+                                    <span class="font-medium text-gray-700">Totaal Begroot:</span>
+                                    <span class="font-bold text-lg text-pastel-secondary-text" id="budget-total-expense-budgeted">R0.00</span>
+                                </div>
+                                <div class="flex justify-between p-4 bg-pastel-secondary rounded-lg">
+                                    <span class="font-medium text-pastel-secondary-text">Reeds Betaal:</span>
+                                    <span class="font-bold text-lg text-pastel-secondary-text" id="budget-total-expense-paid">R0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- --- Doen-lysie Inhoud --- -->
+            <div id="todo-tab" class="tab-content hidden">
+                <div class="max-w-2xl mx-auto">
+                    <div class="bg-pastel-card p-6 rounded-lg shadow-lg border border-gray-200">
+                        <h3 class="text-xl font-semibold text-pastel-accent-text mb-4">Voeg 'n Nuwe Taak By</h3>
+                        <div class="flex gap-4">
+                            <input type="text" id="todo-input" placeholder="Wat moet jy doen?" class="flex-grow block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-pastel-accent focus:border-pastel-accent">
+                            <button id="add-todo-btn" class="flex-shrink-0 bg-pastel-accent text-white py-2 px-4 rounded-md font-medium hover:opacity-90 transition duration-150">
+                                Voeg By
+                            </button>
+                        </div>
+                        
+                        <hr class="my-6">
+
+                        <h3 class="text-xl font-semibold text-pastel-accent-text mb-4">Jou Take</h3>
+                        <ul id="todo-list" class="space-y-3">
+                            <!-- Todo-items word hier deur JS ingevoeg -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // --- Afrikaanse Motiverings Kwotasies ---
+        // (Lys van kwotasies is hier, onveranderd)
+        const afrikaansQuotes = [
+            "Elke tree vorentoe, hoe klein ook al, is 'n oorwinning.", "Die son sak, maar hy kom môre weer op. So ook jou krag.", "Moenie wag vir die storm om oor te waai nie, leer dans in die reën.", "Jou gedagtes van vandag bou die huis van jou toekoms.", "Ware rykdom lê in 'n tevrede hart.", "'n Glimlag is die kortste pad tussen twee mense.", "Geloof is om die eerste tree te gee, selfs as jy nie die hele trap kan sien nie.", "Vandag is die môre waaroor jy jou gister bekommer het.", "Die beste tyd om 'n boom te plant was twintig jaar gelede. Die tweede beste tyd is nou.", "Sukses is nie finaal nie, mislukking is nie fataal nie: dit is die moed om voort te gaan wat tel.", "Geduld is 'n boom met bitter wortels, maar baie soet vrugte.", "Moenie jou drome tel nie, laat jou drome tel.", "As die lewe vir jou suurlemoene gee, vra vir tequila en sout.", "Die lewe is soos fietsry. Om jou balans te hou, moet jy aanhou beweeg.", "'n Reis van 'n duisend myl begin met 'n enkele tree.", "Wees die verandering wat jy in die wêreld wil sien.", "Moed is nie die afwesigheid van vrees nie, maar die oorwinning daaroor.", "Wat jy vandag saai, sal jy môre maai.", "Die enigste beperking op ons môre se prestasies sal ons twyfel van vandag wees.", "Sonder reën sal niks groei nie. Leer om die storms van jou lewe te omhels.", "Jou houding bepaal jou rigting.", "Klein dade van vriendelikheid maak die wêreld 'n groot verskil.", "Moenie bang wees om te misluk nie; wees bang om nie te probeer nie.", "Die toekoms behoort aan dié wat in die skoonheid van hul drome glo.", "Elke nuwe dag is 'n nuwe kans om jou lewe te verander.", "Dissipline is die brug tussen doelwitte en prestasie.", "Moenie dat gister te veel van vandag opneem nie.", "Karakter is hoe jy jouself behandel as niemand kyk nie.", "Die lewe krimp of brei uit in verhouding tot 'n mens se moed.", "Om te val is nie 'n mislukking nie. Mislokking is om te bly lê.", "Die mooiste dinge in die lewe word nie gesien of gehoor nie, maar met die hart gevoel.", "Sorg vir jou gedagtes, want dit word jou woorde.", "'n Goeie lag genees baie seer.", "Wag vir niemand. Hardloop jou eie wedloop.", "Dankbaarheid verander wat ons het in genoeg.", "As jy vinnig wil gaan, gaan alleen. As jy ver wil gaan, gaan saam.", "Diep wortels word nie deur die wind gepla nie.", "Jou enigste kompetisie is die persoon wat jy gister was.", "Wees sterk, want dinge sal beter word. Dit is dalk nou stormagtig, maar dit reën nie vir ewig nie.", "Die sleutel tot sukses is om te fokus op wat jy wil hê, nie op wat jy vrees nie.", "Moenie opkyk na mense nie; kyk op na jou ideale.", "Vreugde is nie in dinge nie; dit is in ons.", "Die lewe is 'n eggo. Wat jy uitstuur, kom terug.", "Wees 'n bietjie beter as wat jy gister was.", "Om groot dinge te doen, moet ons nie net droom nie, maar ook doen.", "Die gras is nie groener aan die ander kant nie; dit is groener waar jy dit water gee.", "Moenie jou lig onder 'n emmer wegsteek nie.", "Hoop is die een ding wat sterker is as vrees.", "Begin waar jy is. Gebruik wat jy het. Doen wat jy kan.", "Die beloning vir goeie werk is meer werk."
+        ];
+
+        // --- DOM Elemente Verwysings ---
+        const loginScreen = document.getElementById('login-screen');
+        const appScreen = document.getElementById('app-screen');
+        const loginButton = document.getElementById('login-button');
+        const logoutButton = document.getElementById('logout-button');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const loginError = document.getElementById('login-error');
+
+        const tabLinks = document.querySelectorAll('.tab-link');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        const todayDateEl = document.getElementById('today-date');
+        const quoteDisplayEl = document.getElementById('quote-display');
+
+        // Todo
+        const todoInput = document.getElementById('todo-input');
+        const addTodoBtn = document.getElementById('add-todo-btn');
+        const todoListEl = document.getElementById('todo-list');
+
+        // Inkomste
+        const incomeDescInput = document.getElementById('income-desc');
+        const incomeAmountInput = document.getElementById('income-amount');
+        const addIncomeBtn = document.getElementById('add-income-btn');
+        const incomeListEl = document.getElementById('income-list');
+
+        // Uitgawes
+        const expenseDescInput = document.getElementById('expense-desc');
+        const expenseAmountInput = document.getElementById('expense-amount');
+        const addExpenseBtn = document.getElementById('add-expense-btn');
+        const expenseListEl = document.getElementById('expense-list');
+
+        // Begroting (Budget)
+        const budgetCurrentBalanceEl = document.getElementById('budget-current-balance');
+        const budgetExpectedSurplusEl = document.getElementById('budget-expected-surplus');
+        const budgetTotalIncomeBudgetedEl = document.getElementById('budget-total-income-budgeted');
+        const budgetTotalIncomeReceivedEl = document.getElementById('budget-total-income-received');
+        const budgetTotalExpenseBudgetedEl = document.getElementById('budget-total-expense-budgeted');
+        const budgetTotalExpensePaidEl = document.getElementById('budget-total-expense-paid');
+
+
+        // --- Toestand (State) ---
+        let todos = [];
+        let incomeItems = [];
+        let expenseItems = [];
+        let quoteInterval;
+        let currentMonth; // bv. "2025-11"
+
+        // --- AANTEKEN (LOGIN) LOGIKA ---
+        loginButton.addEventListener('click', handleLogin);
+        passwordInput.addEventListener('keyup', (e) => {
+            if (e.key === 'Enter') handleLogin();
+        });
+
+        function handleLogin() {
+            const username = usernameInput.value;
+            const password = passwordInput.value;
+            // !! BAIE ONVEILIGE AANTEKEN METODE !!
+            if (username === 'aelstadt' && password === 'toyota5105') {
+                loginScreen.classList.add('hidden');
+                appScreen.classList.remove('hidden');
+                loginError.classList.add('hidden');
+                initializeApp();
+            } else {
+                loginError.classList.remove('hidden');
+            }
+        }
+
+        logoutButton.addEventListener('click', () => {
+            location.reload();
+        });
+        
+        // --- HOOF TOEPASSING LOGIKA ---
+        function initializeApp() {
+            // Stel huidige maand in vir data stoor
+            currentMonth = new Date().toISOString().slice(0, 7); // "YYYY-MM"
+
+            displayDate();
+            startQuoteRotator();
+            loadTodos();
+            loadIncome();
+            loadExpenses();
+            renderBudgetSummary(); // Moet na 'load' funksies geroep word
+        }
+
+        // --- TAB LOGIKA ---
+        tabLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                const tabId = link.getAttribute('data-tab');
+                
+                // Hanteer skakel style
+                tabLinks.forEach(lnk => {
+                    lnk.classList.remove('active-tab', 'text-pastel-accent', 'border-pastel-accent');
+                    lnk.classList.add('text-gray-600', 'border-transparent');
+                });
+                link.classList.add('active-tab', 'text-pastel-accent', 'border-pastel-accent');
+                link.classList.remove('text-gray-600', 'border-transparent');
+
+                // Hanteer inhoud vertoon
+                tabContents.forEach(content => {
+                    if (content.id === `${tabId}-tab`) {
+                        content.classList.remove('hidden');
+                    } else {
+                        content.classList.add('hidden');
+                    }
+                });
+            });
+        });
+
+        // --- TUISBLAD LOGIKA ---
+        function displayDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            todayDateEl.textContent = now.toLocaleDateString('af-ZA', options);
+        }
+
+        function displayNewQuote() {
+            const randomIndex = Math.floor(Math.random() * afrikaansQuotes.length);
+            quoteDisplayEl.textContent = afrikaansQuotes[randomIndex];
+        }
+
+        function startQuoteRotator() {
+            displayNewQuote(); 
+            if (quoteInterval) clearInterval(quoteInterval);
+            quoteInterval = setInterval(displayNewQuote, 120000); // 2 minute
+        }
+
+        // --- DOEN-LYSIE (TODO) LOGIKA ---
+        function loadTodos() {
+            const savedTodos = localStorage.getItem('alsonaTodos'); // Todos is globaal, nie per maand nie
+            todos = savedTodos ? JSON.parse(savedTodos) : [];
+            renderTodos();
+        }
+
+        function saveTodos() {
+            localStorage.setItem('alsonaTodos', JSON.stringify(todos));
+        }
+
+        function renderTodos() {
+            todoListEl.innerHTML = ''; 
+            if (todos.length === 0) {
+                todoListEl.innerHTML = `<li class="text-gray-500 italic">Jy het nog geen take nie.</li>`;
+                return;
+            }
+            todos.forEach((todo, index) => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center justify-between p-3 bg-pastel-bg rounded-lg';
+                li.innerHTML = `
+                    <div class="flex items-center">
+                        <input type="checkbox" data-index="${index}" class="todo-check h-5 w-5 text-pastel-accent rounded focus:ring-pastel-accent border-gray-300" ${todo.completed ? 'checked' : ''}>
+                        <span class="ml-3 text-lg ${todo.completed ? 'line-through text-gray-500' : 'text-pastel-text-dark'}">${todo.text}</span>
+                    </div>
+                    <button data-index="${index}" class="todo-delete text-pastel-danger hover:text-red-700 font-bold px-2 py-1 rounded">
+                        &times;
+                    </button>
+                `;
+                todoListEl.appendChild(li);
+            });
+        }
+
+        addTodoBtn.addEventListener('click', () => {
+            const text = todoInput.value.trim();
+            if (text) {
+                todos.push({ text: text, completed: false });
+                todoInput.value = '';
+                saveTodos();
+                renderTodos();
+            }
+        });
+
+        todoListEl.addEventListener('click', (e) => {
+            if (e.target.classList.contains('todo-delete')) {
+                const index = e.target.getAttribute('data-index');
+                todos.splice(index, 1);
+                saveTodos();
+                renderTodos();
+            }
+            if (e.target.classList.contains('todo-check')) {
+                const index = e.target.getAttribute('data-index');
+                todos[index].completed = e.target.checked;
+                saveTodos();
+                renderTodos(); 
+            }
+        });
+
+        // --- INKOMSTE LOGIKA ---
+        function getIncomeStorageKey() {
+            return `alsonaIncome_${currentMonth}`;
+        }
+
+        function loadIncome() {
+            const savedIncome = localStorage.getItem(getIncomeStorageKey());
+            incomeItems = savedIncome ? JSON.parse(savedIncome) : [];
+            renderIncome();
+        }
+
+        function saveIncome() {
+            localStorage.setItem(getIncomeStorageKey(), JSON.stringify(incomeItems));
+            renderBudgetSummary(); // Dateer begroting op elke keer as inkomste verander
+        }
+
+        function renderIncome() {
+            incomeListEl.innerHTML = '';
+            if (incomeItems.length === 0) {
+                incomeListEl.innerHTML = `<li class="text-gray-500 italic">Geen inkomstebronne bygevoeg vir ${currentMonth} nie.</li>`;
+                return;
+            }
+            incomeItems.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = `flex items-center justify-between p-4 rounded-lg ${item.received ? 'bg-pastel-primary' : 'bg-pastel-bg'}`;
+                li.innerHTML = `
+                    <div>
+                        <span class="font-medium text-lg ${item.received ? 'text-pastel-primary-text' : 'text-pastel-text-dark'}">${item.desc}</span>
+                        <span class="text-sm ${item.received ? 'text-pastel-primary-text' : 'text-gray-600'} block">Begroot: R${parseFloat(item.amount).toFixed(2)}</span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="text-sm font-medium mr-3 ${item.received ? 'text-pastel-primary-text' : 'text-gray-500'}">${item.received ? 'Ontvang' : 'Wag op'}</span>
+                        <label class="switch">
+                            <input type="checkbox" data-index="${index}" class="income-toggle" ${item.received ? 'checked' : ''}>
+                            <span class="slider"></span>
+                        </label>
+                        <button data-index="${index}" class="income-delete ml-4 text-pastel-danger hover:text-red-700 font-bold px-2 py-1 rounded">
+                            &times;
+                        </button>
+                    </div>
+                `;
+                incomeListEl.appendChild(li);
+            });
+        }
+
+        addIncomeBtn.addEventListener('click', () => {
+            const desc = incomeDescInput.value.trim();
+            const amount = parseFloat(incomeAmountInput.value);
+            if (desc && !isNaN(amount) && amount > 0) {
+                incomeItems.push({
+                    desc: desc,
+                    amount: amount,
+                    received: false,
+                    id: Date.now() // Unieke ID
+                });
+                incomeDescInput.value = '';
+                incomeAmountInput.value = '';
+                saveIncome();
+                renderIncome();
+            }
+        });
+
+        incomeListEl.addEventListener('click', (e) => {
+            if (e.target.classList.contains('income-delete')) {
+                const index = e.target.getAttribute('data-index');
+                incomeItems.splice(index, 1);
+                saveIncome();
+                renderIncome();
+            }
+            if (e.target.classList.contains('income-toggle')) {
+                const index = e.target.getAttribute('data-index');
+                incomeItems[index].received = e.target.checked;
+                saveIncome();
+                renderIncome(); // Her-teken om kleur te verander
+            }
+        });
+
+        // --- UITGAWES LOGIKA ---
+        function getExpenseStorageKey() {
+            return `alsonaExpenses_${currentMonth}`;
+        }
+
+        function loadExpenses() {
+            const savedExpenses = localStorage.getItem(getExpenseStorageKey());
+            expenseItems = savedExpenses ? JSON.parse(savedExpenses) : [];
+            renderExpenses();
+        }
+
+        function saveExpenses() {
+            localStorage.setItem(getExpenseStorageKey(), JSON.stringify(expenseItems));
+            renderBudgetSummary(); // Dateer begroting op
+        }
+
+        function renderExpenses() {
+            expenseListEl.innerHTML = '';
+            if (expenseItems.length === 0) {
+                expenseListEl.innerHTML = `<li class="text-gray-500 italic">Geen uitgawekategorieë bygevoeg vir ${currentMonth} nie.</li>`;
+                return;
+            }
+            expenseItems.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = `flex items-center justify-between p-4 rounded-lg ${item.paid ? 'bg-pastel-secondary' : 'bg-pastel-bg'}`;
+                li.innerHTML = `
+                    <div>
+                        <span class="font-medium text-lg ${item.paid ? 'text-pastel-secondary-text' : 'text-pastel-text-dark'}">${item.desc}</span>
+                        <span class="text-sm ${item.paid ? 'text-pastel-secondary-text' : 'text-gray-600'} block">Begroot: R${parseFloat(item.amount).toFixed(2)}</span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="text-sm font-medium mr-3 ${item.paid ? 'text-pastel-secondary-text' : 'text-gray-500'}">${item.paid ? 'Betaal' : 'Wag op'}</span>
+                        <label class="switch">
+                            <input type="checkbox" data-index="${index}" class="expense-toggle" ${item.paid ? 'checked' : ''}>
+                            <span class="slider"></span>
+                        </label>
+                        <button data-index="${index}" class="expense-delete ml-4 text-pastel-danger hover:text-red-700 font-bold px-2 py-1 rounded">
+                            &times;
+                        </button>
+                    </div>
+                `;
+                expenseListEl.appendChild(li);
+            });
+        }
+
+        addExpenseBtn.addEventListener('click', () => {
+            const desc = expenseDescInput.value.trim();
+            const amount = parseFloat(expenseAmountInput.value);
+            if (desc && !isNaN(amount) && amount > 0) {
+                expenseItems.push({
+                    desc: desc,
+                    amount: amount,
+                    paid: false,
+                    id: Date.now() // Unieke ID
+                });
+                expenseDescInput.value = '';
+                expenseAmountInput.value = '';
+                saveExpenses();
+                renderExpenses();
+            }
+        });
+
+        expenseListEl.addEventListener('click', (e) => {
+            if (e.target.classList.contains('expense-delete')) {
+                const index = e.target.getAttribute('data-index');
+                expenseItems.splice(index, 1);
+                saveExpenses();
+                renderExpenses();
+            }
+            if (e.target.classList.contains('expense-toggle')) {
+                const index = e.target.getAttribute('data-index');
+                expenseItems[index].paid = e.target.checked;
+                saveExpenses();
+                renderExpenses(); // Her-teken om kleur te verander
+            }
+        });
+
+        // --- BEGROTING OPSOMMING LOGIKA ---
+        function renderBudgetSummary() {
+            // Bereken Inkomste
+            let totalBudgetedIncome = 0;
+            let totalReceivedIncome = 0;
+            incomeItems.forEach(item => {
+                totalBudgetedIncome += parseFloat(item.amount);
+                if (item.received) {
+                    totalReceivedIncome += parseFloat(item.amount);
+                }
+            });
+
+            // Bereken Uitgawes
+            let totalBudgetedExpenses = 0;
+            let totalPaidExpenses = 0;
+            expenseItems.forEach(item => {
+                totalBudgetedExpenses += parseFloat(item.amount);
+                if (item.paid) {
+                    totalPaidExpenses += parseFloat(item.amount);
+                }
+            });
+
+            // Bereken Totale
+            const currentBalance = totalReceivedIncome - totalPaidExpenses;
+            const expectedSurplus = totalBudgetedIncome - totalBudgetedExpenses;
+
+            // Vertoon Inkomste
+            budgetTotalIncomeBudgetedEl.textContent = `R${totalBudgetedIncome.toFixed(2)}`;
+            budgetTotalIncomeReceivedEl.textContent = `R${totalReceivedIncome.toFixed(2)}`;
+
+            // Vertoon Uitgawes
+            budgetTotalExpenseBudgetedEl.textContent = `R${totalBudgetedExpenses.toFixed(2)}`;
+            budgetTotalExpensePaidEl.textContent = `R${totalPaidExpenses.toFixed(2)}`;
+
+            // Vertoon Totale
+            budgetCurrentBalanceEl.textContent = `R${currentBalance.toFixed(2)}`;
+            budgetExpectedSurplusEl.textContent = `R${expectedSurplus.toFixed(2)}`;
+
+            // Kleur-kode vir balans
+            budgetCurrentBalanceEl.classList.remove('text-pastel-danger', 'text-pastel-success', 'text-pastel-secondary-text');
+            if (currentBalance < 0) {
+                budgetCurrentBalanceEl.classList.add('text-pastel-danger');
+            } else if (currentBalance > 0) {
+                budgetCurrentBalanceEl.classList.add('text-pastel-success');
+            } else {
+                budgetCurrentBalanceEl.classList.add('text-pastel-secondary-text');
+            }
+
+            // Kleur-kode vir surplus
+            budgetExpectedSurplusEl.classList.remove('text-pastel-danger', 'text-pastel-success', 'text-pastel-primary-text');
+            if (expectedSurplus < 0) {
+                budgetExpectedSurplusEl.classList.add('text-pastel-danger');
+            } else if (expectedSurplus > 0) {
+                budgetExpectedSurplusEl.classList.add('text-pastel-success');
+            } else {
+                budgetExpectedSurplusEl.classList.add('text-pastel-primary-text');
+            }
+        }
+
+    </script>
+</body>
+</html>
